@@ -53,3 +53,10 @@ Example v4 configuration:
 - No commented-out code unless specified
 - No unused imports or variables
 - Keep functions under 50 lines when possible
+
+## JSDoc comment
+
+- add jsdoc comment on top of every function
+- @description: what the code/function does
+- @params: type of the param
+- @returns: What it returns

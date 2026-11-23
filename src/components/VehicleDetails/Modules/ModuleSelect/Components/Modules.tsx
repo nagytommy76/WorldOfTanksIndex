@@ -26,9 +26,10 @@ export default function Modules() {
                <section key={key} className='flex flex-col gap-3 w-full'>
                   {key !== 'shells' && (
                      <>
-                        {(key === 'vehicleTurret' &&
-                           modules[selectedModuleNames.vehicleTurret].armor[0] === 0) ||
-                        modules[selectedModuleNames.vehicleTurret]?.armor?.length === 0 ? null : (
+                        {key === 'vehicleTurret' &&
+                        'armor' in modules[selectedModuleNames.vehicleTurret] &&
+                        (modules[selectedModuleNames.vehicleTurret].armor[0] === 0 ||
+                           modules[selectedModuleNames.vehicleTurret].armor.length === 0) ? null : (
                            <>
                               <Typography variant='h6' fontSize={17} gutterBottom color='textSecondary'>
                                  {ModuleTypeTypography(key)}

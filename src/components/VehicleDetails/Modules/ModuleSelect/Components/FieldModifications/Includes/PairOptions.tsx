@@ -32,7 +32,6 @@ export default function PairOptions({ step, isUnlocked }: { step: IResolvedTreeS
          value={chosenXmlId}
          onChange={(_event, optionXmlId: number | null) => {
             const foundOptionByXmlId = pair.options.find((option) => option.xmlId === optionXmlId)
-            // console.log('CSÁÁÁ FROM CHANGE: optionXmlId ', foundOptionByXmlId)
             choosePairOption(step.level, optionXmlId, foundOptionByXmlId)
          }}
          aria-label={`${levelName} pair modification`}

@@ -1,6 +1,6 @@
 export type CrewSkillsType = 'situational' | 'commanderSpecial' | 'common'
 
-export type MeasureType = 'seconds' | 'percents' | 'mph' | 'add' | 'subtract'
+export type MeasureType = 'seconds' | 'percents' | 'mph' | 'add' | 'subtract' | 'repair'
 
 export type CrewSkillModifier = {
    measureType: MeasureType

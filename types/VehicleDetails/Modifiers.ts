@@ -17,6 +17,18 @@ export interface IFieldDifferences {
    improved: boolean // delta is in the "good" direction
    neutral: boolean // delta === 0
 }
+/**
+ * A single difference shown next to a value in the details table
+ * @param difference The delta shown to the user
+ * @param improved Explicit override. When omitted it is derived from the sign of the difference and the row's direction
+ * @param base Only needed when the base value can't be derived as value - difference
+ */
+export interface IRowModifier {
+   difference: number
+   improved?: boolean
+   base?: number
+}
+
 // A diff map where every field has a real value
 export type ShellDiffMap = Record<ShellComparableField, IFieldDifferences>
 

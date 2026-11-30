@@ -10,15 +10,18 @@ import ReturnTypography from '../../Includes/ModuleType'
 
 import ActiveSituational from './Includes/ActiveSituational'
 import CrewBattleBoosters from './CrewBattleBooster/CrewBattleBoosters'
+import CrewSkillSkeleton from '@/src/ui/skeletons/CrewSkillSkeleton'
 
 export default function CrewSkills() {
-   const crewSkills = useGetCrewSkills()
+   const { crewSkills, isLoading } = useGetCrewSkills()
    const isSecondaryRole = useIsSecondaryRole()
    const [selectedCounts, setSelectedCounts] = useState<Partial<Record<CrewSkillRoles, number>>>({})
 
    const reportSelectedCount = useCallback((role: CrewSkillRoles, count: number) => {
       setSelectedCounts((prev) => (prev[role] === count ? prev : { ...prev, [role]: count }))
    }, [])
+
+   if (isLoading && !crewSkills) return <CrewSkillSkeleton />
 
    /**
     * T100Lt has 3 crew members:

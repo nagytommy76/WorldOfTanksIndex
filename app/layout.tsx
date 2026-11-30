@@ -48,7 +48,7 @@ export default function RootLayout({
    children: React.ReactNode
 }>) {
    return (
-      <html className={montserrat.className} lang='en'>
+      <html className={montserrat.className} lang='en' data-scroll-behavior='smooth'>
          <body>
             <main>
                <Providers>

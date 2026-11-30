@@ -90,7 +90,7 @@ async function getPopularTanks(): Promise<CardTanksType[] | undefined> {
 export default async function PopularTanks() {
    const popularTanks = await getPopularTanks()
    return (
-      <section id='popularTanks' className='max-w-[1200px] mx-auto'>
+      <section id='popularTanks' className='max-w-[1200px] mx-auto scroll-mt-27'>
          <Typography variant='h4' className='font-semibold text-center mt-10 xl:text-5xl text-2xl'>
             Popular Vehicles
          </Typography>

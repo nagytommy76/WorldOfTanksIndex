@@ -36,7 +36,7 @@ const mockCrewSkills: { [Roles in CrewSkillRoles]?: CrewSkillsClass[] } = {
 
 jest.mock(
    '../../../src/components/VehicleDetails/Modules/ModuleSelect/Components/CrewSkills/Hooks/useGetCrewSkills',
-   () => () => mockCrewSkills,
+   () => () => ({ crewSkills: mockCrewSkills, isLoading: false }),
 )
 jest.mock(
    '../../../src/components/VehicleDetails/Modules/ModuleSelect/Components/CrewSkills/CrewBattleBooster/CrewBattleBoosters',
@@ -60,54 +60,58 @@ function renderCrewSkills() {
    )
 }
 
-function getSkillButtons(role: CrewSkillRoles) {
-   const group = screen.getByRole('group', { name: new RegExp(`${role} crew skill list`) })
-   return within(group).getAllByRole('button')
+async function getSkillButtons(role: CrewSkillRoles) {
+   const group = await screen.findByRole('group', { name: new RegExp(`${role} crew skill list`) })
+   return within(group).findAllByRole('button')
 }
 
-function clickSkills(role: CrewSkillRoles, count: number) {
-   for (let index = 0; index < count; index++) fireEvent.click(getSkillButtons(role)[index])
+async function clickSkills(role: CrewSkillRoles, count: number) {
+   const skillBtns = await getSkillButtons(role)
+   for (let index = 0; index < count; index++) fireEvent.click(skillBtns[index])
 }
 
-function countDisabled(role: CrewSkillRoles) {
-   return getSkillButtons(role).filter((button) => (button as HTMLButtonElement).disabled).length
+async function countDisabled(role: CrewSkillRoles) {
+   const skillRoleBtns = await getSkillButtons(role)
+   return skillRoleBtns.filter((button) => (button as HTMLButtonElement).disabled).length
 }
 
 describe('Crew skill selection limits', () => {
-   it('should disable a primary role after 6 skills including the common skills', () => {
+   it('should disable a primary role after 6 skills including the common skills', async () => {
       renderCrewSkills()
-      clickSkills('common', 2)
-      clickSkills('gunner', 4)
+      await clickSkills('common', 2)
+      await clickSkills('gunner', 4)
 
-      expect(countDisabled('gunner')).toBe(4)
-      expect(countDisabled('driver')).toBe(0)
+      expect(await countDisabled('gunner')).toBe(4)
+      expect(await countDisabled('driver')).toBe(0)
    })
 
-   it('should disable a secondary role after 3 skills excluding the common skills', () => {
+   it('should disable a secondary role after 3 skills excluding the common skills', async () => {
       renderCrewSkills()
-      clickSkills('common', 3)
-      clickSkills('loader', 2)
-      expect(countDisabled('loader')).toBe(0)
+      await clickSkills('common', 3)
+      await clickSkills('loader', 2)
+      expect(await countDisabled('loader')).toBe(0)
 
-      fireEvent.click(getSkillButtons('loader')[2])
-      expect(countDisabled('loader')).toBe(5)
+      const skillRoleBtns = await getSkillButtons('loader')
+      fireEvent.click(skillRoleBtns[2])
+      expect(await countDisabled('loader')).toBe(5)
    })
 
-   it('should block the remaining common skills when a primary role is full', () => {
+   it('should block the remaining common skills when a primary role is full', async () => {
       renderCrewSkills()
-      clickSkills('common', 1)
-      clickSkills('driver', 5)
+      await clickSkills('common', 1)
+      await clickSkills('driver', 5)
 
-      expect(countDisabled('common')).toBe(2)
-      expect(countDisabled('gunner')).toBe(0)
+      expect(await countDisabled('common')).toBe(2)
+      expect(await countDisabled('gunner')).toBe(0)
    })
 
-   it('should enable the role again after unselecting a skill', () => {
+   it('should enable the role again after unselecting a skill', async () => {
       renderCrewSkills()
-      clickSkills('commander', 6)
-      expect(countDisabled('commander')).toBe(2)
+      await clickSkills('commander', 6)
+      expect(await countDisabled('commander')).toBe(2)
 
-      fireEvent.click(getSkillButtons('commander')[0])
-      expect(countDisabled('commander')).toBe(0)
+      const skillRoleBtns = await getSkillButtons('commander')
+      fireEvent.click(skillRoleBtns[0])
+      expect(await countDisabled('commander')).toBe(0)
    })
 })

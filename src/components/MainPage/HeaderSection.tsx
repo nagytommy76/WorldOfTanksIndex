@@ -1,11 +1,9 @@
 import Image from 'next/image'
-import Link from 'next/link'
 
 import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
 
 import SearchBar from '@/src/components/Navbar/Search/SearchBar'
+import ExploreTanksLink from './ExploreTanksLink'
 
 export default function HeaderSection() {
    return (
@@ -28,11 +26,7 @@ export default function HeaderSection() {
             <Typography variant='body2' textAlign='center' className=''>
                Search for World of Tanks vehicles, stats, Marks of Excellence values and Gunmark requirements!
             </Typography>
-            <Link href={'/#popularTanks'}>
-               <Button variant='outlined' color='success' size='large' endIcon={<ArrowDownwardIcon />}>
-                  Explore Popular Tanks!
-               </Button>
-            </Link>
+            <ExploreTanksLink />
          </section>
       </header>
    )

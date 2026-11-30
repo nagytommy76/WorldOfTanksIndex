@@ -11,13 +11,16 @@ import Typography from '@mui/material/Typography'
 import ReturnTypography from '../../Includes/ModuleType'
 import DeviceGroup from './DeviceGroup/DeviceGroup'
 import BattleBoosters from '../BattleBoosters/BattleBoosters'
+import DevicesSkeleton from '@/Skeletons/DevicesSkeleton'
 
 export default function Devices() {
-   const allGroupedDevices = useGetDevices()
+   const { groupedDevices, isLoading } = useGetDevices()
    const battleBoosters = useGetBattleBoosters()
    const { selectedDevices, selectedCount, maxDevices } = useContext(DeviceContext)
 
-   if (!allGroupedDevices || !battleBoosters) return null
+   if (isLoading) return <DevicesSkeleton />
+
+   if (!groupedDevices || !battleBoosters) return null
 
    return (
       <section className='w-[330px] xl:w-[265px] p-2'>
@@ -32,7 +35,7 @@ export default function Devices() {
             {selectedCount} / {maxDevices} devices selected
          </Typography>
          <section className='grid grid-cols-4 gap-1 mb-3'>
-            {Object.entries(allGroupedDevices).map(([deviceArcheType, devices]) => (
+            {Object.entries(groupedDevices).map(([deviceArcheType, devices]) => (
                <DeviceGroup
                   key={deviceArcheType}
                   archeType={deviceArcheType as DeviceModifierKeys}

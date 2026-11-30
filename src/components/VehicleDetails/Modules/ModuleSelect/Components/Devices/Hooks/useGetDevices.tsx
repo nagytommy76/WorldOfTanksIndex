@@ -8,7 +8,7 @@ import type { IDevice } from '@/types/Devices/Devices'
 export default function useGetDevices() {
    const { provisions } = useContext(VehicleContext)
 
-   const { data } = useQuery<{ data: { groupedDevices: { [deviceArcheType: string]: IDevice[] } } }>({
+   const { data, isLoading } = useQuery<{ data: { groupedDevices: { [deviceArcheType: string]: IDevice[] } } }>({
       queryKey: ['provisions', provisions],
       queryFn: () =>
          axiosInstance.get('/devices', {
@@ -16,5 +16,5 @@ export default function useGetDevices() {
          }),
    })
 
-   return data?.data.groupedDevices
+   return {groupedDevices: data?.data.groupedDevices, isLoading}
 }

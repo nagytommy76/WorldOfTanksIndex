@@ -48,7 +48,10 @@ export default function SingleModuleElement({
                moduleType={moduleType}
                shellImage={'kind' in module ? module.kind : undefined}
             />
-            <Typography className='ml-2' variant='subtitle2'>
+            <Typography
+               className='ml-2 w-full text-ellipsis overflow-hidden whitespace-nowrap'
+               variant='subtitle2'
+            >
                {moduleName}
             </Typography>
          </ListItemButton>

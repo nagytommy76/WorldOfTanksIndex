@@ -7,6 +7,7 @@ import type { IChassis, IHull } from '@VehicleTypes/Hull'
 import type { IGuns } from '@VehicleTypes/Guns'
 import type { IShells } from '@VehicleTypes/Shells'
 import type { VehicleRoles } from '@Types/types'
+import type { SiegeModeModifiers } from '@VehicleTypes/Vehicle'
 
 export type ModuleTypeMap = {
    vehicleChassis: IChassis
@@ -81,6 +82,7 @@ export const InitialState: IVehicleReducerState = {
 
 // CONTEXT
 export interface IVehicleContext {
+   siegeMode: SiegeModeModifiers | null
    nation: string
    vehicleName: string
    hull: IHull

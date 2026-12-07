@@ -5,7 +5,7 @@ import ModifiersReducer from './ModifiersReducer'
 
 import type { ICamo, IFuelTank, ISpeedLimit } from '@VehicleTypes/Other'
 import type { IHull } from '@VehicleTypes/Hull'
-import type { ITankData } from '@VehicleTypes/Vehicle'
+import type { ITankData, SiegeModeModifiers } from '@VehicleTypes/Vehicle'
 
 import { modifiersInitialState } from './ModifiersTypes'
 import { InitialState, IVehicleContext, isVehicleReady, ReadyVehicleReducerState } from './Types'
@@ -22,8 +22,10 @@ import useSetBooster from './Hooks/useSetBooster'
 import useSetProvisions from './Hooks/useSetProvisions'
 import useSetRoles from './Hooks/useSetRoles'
 import useSetShells from './Hooks/useSetShells'
+import useSetActiveSiegeMode from './Hooks/useSetActiveSiegeMode'
 
 export const VehicleContext = createContext<IVehicleContext>({
+   siegeMode: null,
    nation: '',
    vehicleDispatch: () => null,
    vehicleReducer: InitialState as ReadyVehicleReducerState,
@@ -71,6 +73,8 @@ export default function VehicleContextProvider({
       vehicleReducer.selectedModuleNames.vehicleTurret,
       vehicleReducer.selectedModuleNames.vehicleGun,
    )
+   useSetActiveSiegeMode(tankDetails.siegeMode as SiegeModeModifiers)
+
    const mechanics = useSetMechanics(tankDetails.mechanics)
    const rocketBooser = useSetBooster(tankDetails.stats.rocketAcceleration)
    const provisions = useSetProvisions(tankDetails.tankDetails?.provisions)
@@ -83,6 +87,7 @@ export default function VehicleContextProvider({
    return (
       <VehicleContext.Provider
          value={{
+            siegeMode: (tankDetails.siegeMode as SiegeModeModifiers) ?? null,
             nation: tankDetails.nation,
             vehicleName: tankDetails.xmlId,
             hull: tankDetails.stats.hull,

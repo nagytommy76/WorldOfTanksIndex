@@ -33,6 +33,8 @@ export interface ITankDetails {
    provisions: string[]
 }
 
+export type SiegeModeModifiers = Pick<ITankStats, 'chassis' | 'engines' | 'turrets' | 'speedLimit' | 'radios'>
+
 interface ITankStats {
    camo: {
       moving: number

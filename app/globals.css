@@ -24,7 +24,8 @@ body {
    overflow-x: hidden;
    background: var(--background);
    color: var(--foreground);
-   background-image: url('/wot_sparkles.png');
+   /* background-image: url('/wot_sparkles.png'); */
+   background-image: url('/wot_sparkles_winter.png');
    background-repeat: repeat;
    background-size: auto;
 }

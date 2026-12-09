@@ -6,7 +6,8 @@ import tiers from '@/lib/tierList'
 
 import type { VehicleRoles } from '@Types/types'
 
-import hangar from '@/Imageshangar-bg.webp'
+// import hangar from '@/Imageshangar-bg.webp'
+import hangar from '@/Imageshangar-bg-winter.jpeg'
 
 import Typography from '@mui/material/Typography'
 

@@ -9,7 +9,8 @@ export default function HeaderSection() {
    return (
       <header className='w-full h-[600px] relative'>
          <Image
-            src='/WOT_index.jpg'
+            // src='/WOT_index.jpg'
+            src='/wot_codex.jpg'
             alt='Wot index'
             width={900}
             height={500}

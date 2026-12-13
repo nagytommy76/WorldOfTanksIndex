@@ -6,9 +6,6 @@ import tiers from '@/lib/tierList'
 
 import type { VehicleRoles } from '@Types/types'
 
-// import hangar from '@/Imageshangar-bg.webp'
-import hangar from '@/Imageshangar-bg-winter.jpeg'
-
 import Typography from '@mui/material/Typography'
 
 import PlaceholderImg from './PlaceholderImg'
@@ -51,13 +48,6 @@ export default async function Header({ tank_name, tank_id }: { tank_name: string
             </div>
          )}
          <PlaceholderImg tank_name={tank_name} />
-         <Image
-            className='absolute bottom-0 lg:-top-0 left-0 -z-2 xl:max-w-[115vw]'
-            src={hangar.src}
-            alt={'Hangar background'}
-            width={1920}
-            height={900}
-         />
       </header>
    )
 }

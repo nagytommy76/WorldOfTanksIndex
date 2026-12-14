@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { Montserrat } from 'next/font/google'
-// @ts-expect-error CSS import declarations are handled by Next.js
 import './globals.css'
 
 import Providers from '@/ProvidersProviders'
@@ -13,6 +12,7 @@ const montserrat = Montserrat({
 })
 
 export const metadata: Metadata = {
+   metadataBase: new URL('https://tankindex.eu'),
    title: 'Search for tanks, Marks of Excellence, Gunmarks, Vehicle stats and more | World of Tanks Index',
    description:
       'Detailed stats for all tanks in World of Tanks, including Marks of Excellence, Gunmarks, and more. Search for your favorite tanks and compare their performance.',

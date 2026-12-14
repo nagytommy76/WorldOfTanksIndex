@@ -1,25 +1,15 @@
-import dbConnect from '@/lib/ConnectDB'
-import { VehicleModel } from '@Models/TankModel'
+import { getVehicleDetails } from '@/lib/queries/vehicles'
 
 export async function GET(
    req: Request,
    { params }: { params: Promise<{ tank_id: string; tank_name: string }> },
 ) {
    const { tank_id, tank_name } = await params
-   await dbConnect()
    try {
-      if (tank_id === 'null') {
-         const vehicleStats = await VehicleModel.findOne({
-            xmlId: tank_name,
-         })
-         return Response.json({ vehicleStats }, { status: 200 })
-      }
-      const vehicleStats = await VehicleModel.findOne({
-         id: Number(tank_id),
-         xmlId: tank_name,
-      })
+      const vehicleStats = await getVehicleDetails(tank_id, tank_name)
 
-      if (!vehicleStats) {
+      // Lookups by xmlId only (tank_id === 'null') have always answered 200, even when empty
+      if (!vehicleStats && tank_id !== 'null') {
          return Response.json({ error: 'Vehicle not found' }, { status: 404 })
       }
 

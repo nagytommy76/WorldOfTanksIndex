@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
    } catch (error) {
       return NextResponse.json(
          { error: 'Failed to fetch tech tree vehicles', errorType: error },
-         { status: 500 }
+         { status: 500 },
       )
    }
 }

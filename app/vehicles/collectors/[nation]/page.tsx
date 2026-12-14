@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function page({ params }: { params: Promise<{ nation: string }> }) {
    const { nation } = await params
-   const allCollectorsVehicles = await returnVehicles(nation, '/collectors')
+   const allCollectorsVehicles = await returnVehicles(nation, 'collectors')
    return (
       <OrderContextProvider>
          <VehiclesTable allVehicles={allCollectorsVehicles} />

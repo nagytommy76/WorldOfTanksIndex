@@ -19,7 +19,7 @@ export default async function Header({ tank_name, tank_id }: { tank_name: string
 
    return (
       <header className='min-h-[700px] relative lg:min-h-[750px] max-w-screen'>
-         <div className='flex flex-row items-center justify-center gap-2 xl:gap-4 xl:justify-start'>
+         <div className='flex flex-row items-center justify-center gap-2 xl:py-4 xl:px-2 xl:gap-4 xl:justify-start'>
             <Image
                src={flagSources[vehicleDetails.nation].source || ''}
                alt={flagSources[vehicleDetails.nation].alt || 'Flag'}
@@ -38,7 +38,7 @@ export default async function Header({ tank_name, tank_id }: { tank_name: string
          </div>
          <VehicleMechanic vehicleMechanic={vehicleDetails.mechanics} />
          {'tankDetails' in vehicleDetails && vehicleDetails.tankDetails?.description && (
-            <div className='xl:w-[400px] xl:h-[400px] xl:absolute xl:top-5 xl:right-5'>
+            <div className='xl:w-[400px] xl:min-h-[200px] xl:absolute xl:top-5 xl:right-5 xl:bg-neutral-900/75 p-4 xl:rounded-lg'>
                <Typography variant='h5' gutterBottom>
                   Description
                </Typography>

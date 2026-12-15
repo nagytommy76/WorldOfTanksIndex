@@ -6,6 +6,29 @@ import HtmlTooltip from '@/helpers/HtmlTooltip'
 
 import Typography from '@mui/material/Typography'
 
+function DisplaySameMechanic({ vehicleName }: { vehicleName: string }) {
+   switch (vehicleName) {
+      case 'G197_Pz_Kpfw_Neu':
+      case 'G198_Kampfpanzer_67':
+      case 'G196_Versuchspanzer_57':
+      case 'G193_Pz_Kpfw_55':
+      case 'G195_HWK_40':
+         return (
+            <Image
+               src={`/MechanicImages/G197_Pz_Kpfw_Neu.png`}
+               alt='mechanic image'
+               width={300}
+               height={160}
+            />
+         )
+
+      default:
+         return (
+            <Image src={`/MechanicImages/${vehicleName}.png`} alt='mechanic image' width={300} height={160} />
+         )
+   }
+}
+
 function DisplayMechanic({
    mechanicName,
    vehicleName,
@@ -19,12 +42,13 @@ function DisplayMechanic({
             describeChild
             title={
                <div className='w-[300px] bg-neutral-900 p-0'>
-                  <Image
+                  {/* <Image
                      src={`/MechanicImages/${vehicleName}.png`}
                      alt='mechanic image'
                      width={300}
                      height={160}
-                  />
+                  /> */}
+                  <DisplaySameMechanic vehicleName={vehicleName} />
                   <Typography className='p-3' variant='body1'>
                      {MECHANIC_NAMES[mechanicName].description}
                   </Typography>

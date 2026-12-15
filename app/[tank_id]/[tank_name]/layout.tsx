@@ -1,5 +1,6 @@
 import Header from '@/VehicleDetails/Header/Header'
 import TabsProvider from '@/Providers/TabsProvider'
+import ScrollToTop from '@/VehicleDetails/Header/ScrollToTop'
 
 export default async function layout({
    children,
@@ -14,6 +15,7 @@ export default async function layout({
          <Header tank_name={tank_name} tank_id={tank_id} />
          <TabsProvider baseHref={`/${tank_id}/${tank_name}`} />
          {children}
+         <ScrollToTop />
       </section>
    )
 }

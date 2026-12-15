@@ -77,7 +77,7 @@ export default function TableRowComponent({
                      {typeof valueText === 'object' &&
                         valueText.map((value, index) => (
                            <span key={index}>
-                              {parseFloat(value.toFixed(toFixed))}{' '}
+                              {parseFloat(value?.toFixed(toFixed))}{' '}
                               {index !== valueText.length - 1 && ' / '}{' '}
                            </span>
                         ))}

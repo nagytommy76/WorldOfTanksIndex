@@ -31,7 +31,7 @@ export default function ShellCost({ armorDamage }: { armorDamage: number }) {
          titleText='Shell Cost per 1000 HP'
          valueText={(1000 / armorDamage) * shells[selectedModuleNames.shells]?.price}
          toFixed={0}
-         unit='Credits'
+         unit='credits'
          modifiers={[
             {
                difference: shellCost,

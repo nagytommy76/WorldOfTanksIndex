@@ -28,7 +28,9 @@ npx jest __tests__/VehicleDetails/Mechanics/Taschenratte.test.tsx   # single fil
 npx jest -t "should render secondary weapon"                         # single test by name
 ```
 
-Env vars (`.env`): `NEXT_PUBLIC_MONGO_CONNECTION_STRING`, `NEXT_PUBLIC_APP_URL`, `WOT_APP_ID` / `NEXT_PUBLIC_WOT_APP_ID`.
+Env vars (`.env`): `MONGODB_URI` (server-only; never give it a `NEXT_PUBLIC_` prefix). It is the only variable the deployed app needs.
+
+Deployment target: `https://tankindex.eu` (`metadataBase`, `app/robots.ts` and `app/sitemap.ts` use this URL).
 
 ## Architecture
 

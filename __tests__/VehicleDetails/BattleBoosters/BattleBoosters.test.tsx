@@ -4,6 +4,11 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import DeviceContextProvider, { DeviceContext } from '@/DevicesContext/DeviceContext'
 import CrewContextProvider from '@/CrewContext/CrewContext'
 import BattleBoosters from '@/src/components/VehicleDetails/Modules/ModuleSelect/Components/BattleBoosters/BattleBoosters'
+import BaseBooster from '@/BattleBoosters/BaseBooster'
+import SingleCrewBooster from '@/src/components/VehicleDetails/Modules/ModuleSelect/Components/CrewSkills/CrewBattleBooster/SingleCrewBooster'
+import CrewSkillContextProvider, {
+   type GrouppedCrewRolesType,
+} from '@/src/components/VehicleDetails/Modules/ModuleSelect/Components/CrewSkills/CrewBattleBooster/Context/CrewSkillContext'
 import type { IDevice, IModifier } from '@/types/Devices/Devices'
 import type { ICrewMembers } from '@/types/VehicleDetails/Crew'
 
@@ -46,6 +51,38 @@ const BATTLE_BOOSTERS: IDevice[] = [
       specValue: null,
    }),
 ]
+
+/**
+ * @description Crew skill directive: no device needed, it trains the crew skill to 100%
+ * @param {number} id Booster id
+ * @param {string} icon naturalCover (commander) | <role>_<skill> (e.g: driver_virtuoso)
+ * @param {string} name XML name, used as the image alt (button accessible name)
+ * @returns {IDevice} The crew directive fixture
+ */
+function createCrewBooster(id: number, icon: string, name: string): IDevice {
+   return {
+      ...createBooster(id, icon, name, { name: 'crewSkill', value: 1, specValue: null }),
+      tags: ['battleBooster', 'crewSkillBattleBooster'],
+      crewSkillModifier: {
+         boostSkill: { name: 'boostSkill', value: 1 },
+         mul: { name: 'mul', value: 1 },
+      },
+   }
+}
+
+const CREW_BOOSTERS: IDevice[] = [
+   createCrewBooster(10, 'naturalCover', 'naturalCoverBattleBooster'),
+   createCrewBooster(11, 'driver_virtuoso', 'virtuosoBattleBooster'),
+]
+
+const EMPTY_CREW_SKILLS: GrouppedCrewRolesType = {
+   common: [],
+   commander: [],
+   driver: [],
+   gunner: [],
+   loader: [],
+   radioman: [],
+}
 
 /**
  * archeType -> incompatibleTags of the matching device
@@ -107,6 +144,28 @@ function renderBattleBoosters() {
             ))}
             <AppliedBoostersProbe />
             <BattleBoosters battleBoosters={BATTLE_BOOSTERS} />
+         </CrewContextProvider>
+      </DeviceContextProvider>,
+   )
+}
+
+/**
+ * @description Renders the device directives and the crew directives under the same providers,
+ * like the modules page does (Devices.tsx + CrewSkills.tsx).
+ * SingleCrewBooster is rendered directly to skip the crew booster fetch of CrewBattleBoosters.
+ */
+function renderAllDirectives() {
+   render(
+      <DeviceContextProvider>
+         <CrewContextProvider crewMembers={CREW}>
+            {(Object.keys(DEVICES) as DeviceArcheType[]).map((archeType) => (
+               <DeviceControls key={archeType} archeType={archeType} />
+            ))}
+            <AppliedBoostersProbe />
+            <BattleBoosters battleBoosters={BATTLE_BOOSTERS} />
+            <CrewSkillContextProvider crewSkills={EMPTY_CREW_SKILLS}>
+               <BaseBooster boosters={CREW_BOOSTERS} SingleBoosterComponent={SingleCrewBooster} />
+            </CrewSkillContextProvider>
          </CrewContextProvider>
       </DeviceContextProvider>,
    )
@@ -237,5 +296,84 @@ describe('Battle boosters - device removal', () => {
 
       expect(getAppliedBoosters()).toBe('additionalInvisibilityDevice')
       expect(isCheckVisible('additInvisibilityDeviceBattleBooster')).toBe(true)
+   })
+})
+
+describe('Directives - device and crew are mutually exclusive', () => {
+   const LOW_NOISE_EXHAUST_BOOSTER = 'additInvisibilityDeviceBattleBooster'
+
+   function expectCrewDirectivesDisabled() {
+      CREW_BOOSTERS.forEach((booster) => expect(getBoosterButton(booster.name)).toBeDisabled())
+   }
+
+   function expectCrewDirectivesEnabled() {
+      CREW_BOOSTERS.forEach((booster) => expect(getBoosterButton(booster.name)).toBeEnabled())
+   }
+
+   it('should block every crew directive while a device directive is applied', () => {
+      renderAllDirectives()
+      selectDevice('additionalInvisibilityDevice')
+      expectCrewDirectivesEnabled()
+
+      fireEvent.click(getBoosterButton(LOW_NOISE_EXHAUST_BOOSTER))
+
+      expect(isCheckVisible(LOW_NOISE_EXHAUST_BOOSTER)).toBe(true)
+      expectCrewDirectivesDisabled()
+   })
+
+   it('should unblock the crew directives when the device directive is removed', () => {
+      renderAllDirectives()
+      selectDevice('additionalInvisibilityDevice')
+
+      fireEvent.click(getBoosterButton(LOW_NOISE_EXHAUST_BOOSTER))
+      fireEvent.click(getBoosterButton(LOW_NOISE_EXHAUST_BOOSTER))
+
+      expect(getAppliedBoosters()).toBe('')
+      expectCrewDirectivesEnabled()
+   })
+
+   it('should block the device directive while a crew directive is applied, even with its device equipped', () => {
+      renderAllDirectives()
+      fireEvent.click(getBoosterButton('naturalCoverBattleBooster'))
+
+      selectDevice('additionalInvisibilityDevice')
+
+      expect(isCheckVisible('naturalCoverBattleBooster')).toBe(true)
+      expect(getBoosterButton('naturalCoverBattleBooster')).toBeEnabled()
+      expect(getBoosterButton(LOW_NOISE_EXHAUST_BOOSTER)).toBeDisabled()
+   })
+
+   it('should block the device directive while a crew role directive is applied', () => {
+      renderAllDirectives()
+      selectDevice('additionalInvisibilityDevice')
+
+      fireEvent.click(getBoosterButton('virtuosoBattleBooster'))
+
+      expect(isCheckVisible('virtuosoBattleBooster')).toBe(true)
+      expect(getBoosterButton(LOW_NOISE_EXHAUST_BOOSTER)).toBeDisabled()
+   })
+
+   it('should unblock the device directive when the crew directive is removed', () => {
+      renderAllDirectives()
+      selectDevice('additionalInvisibilityDevice')
+      fireEvent.click(getBoosterButton('naturalCoverBattleBooster'))
+      expect(getBoosterButton(LOW_NOISE_EXHAUST_BOOSTER)).toBeDisabled()
+
+      fireEvent.click(getBoosterButton('naturalCoverBattleBooster'))
+
+      expect(isCheckVisible('naturalCoverBattleBooster')).toBe(false)
+      expect(getBoosterButton(LOW_NOISE_EXHAUST_BOOSTER)).toBeEnabled()
+   })
+
+   it('should unblock the crew directives when the device of the applied directive is removed', () => {
+      renderAllDirectives()
+      selectDevice('additionalInvisibilityDevice')
+      fireEvent.click(getBoosterButton(LOW_NOISE_EXHAUST_BOOSTER))
+      expectCrewDirectivesDisabled()
+
+      deselectDevice('additionalInvisibilityDevice')
+
+      expect(getAppliedBoosters()).toBe('')
+      expectCrewDirectivesEnabled()
    })
 })

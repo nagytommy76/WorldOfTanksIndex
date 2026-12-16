@@ -13,6 +13,7 @@ import createBaseFieldModTransformer, {
 } from '@/utils/FieldModifications/ApplyFieldModifications'
 import { createDeviceBoostersTransformer } from '@/src/utils/ApplyDeviceBooster'
 import { createDeviceTransformer } from '@/utils/ApplyModifiers'
+import ReturnPercentValue from '@/helpers/returnPercentValue'
 
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -44,22 +45,15 @@ export default function Spotting() {
    const viewRangeStillBase = vehicleTurret[selectedModuleNames.vehicleTurret].viewRange
    const radioRangeBase = vehicleRadio[selectedModuleNames.vehicleRadio].distance
 
-   const demaskFoliageFactor = useMemo(
-      () =>
-         appliedDevicesModifiers &&
-         appliedDevicesModifiers['commandersView'] &&
-         (appliedDevicesModifiers['commandersView'][0].value - 1) * 100,
-      [appliedDevicesModifiers],
-   )
-   const demaskMovingFactor = useMemo(
-      () =>
-         appliedDevicesModifiers &&
-         appliedDevicesModifiers['commandersView'] &&
-         (appliedDevicesModifiers['commandersView'][1].value - 1) * 100,
-      [appliedDevicesModifiers],
-   )
-
-   const { enemySpottingTime, ownSpottingTime, viewRange, radioRange, stillViewRange } = useMemo(
+   const {
+      enemySpottingTime,
+      ownSpottingTime,
+      viewRange,
+      radioRange,
+      stillViewRange,
+      demaskFoliageFactor,
+      demaskMovingFactor,
+   } = useMemo(
       () =>
          applyStatPipeline(
             {
@@ -68,8 +62,9 @@ export default function Spotting() {
                viewRange: viewRangeBase,
                stillViewRange: viewRangeStillBase,
                radioRange: radioRangeBase,
-               demaskFoliageFactor: demaskFoliageFactor ?? 0,
-               demaskMovingFactor: demaskMovingFactor ?? 0,
+               // Neutral factors: Commander's Vision System and the field modifications multiply them
+               demaskFoliageFactor: 1,
+               demaskMovingFactor: 1,
             },
             [
                createDeviceTransformer(appliedDevicesModifiers),
@@ -93,10 +88,11 @@ export default function Spotting() {
          commander,
          isCalculateSituational,
          hasAppliedCrewBooster,
-         demaskFoliageFactor,
-         demaskMovingFactor,
       ],
    )
+
+   const demaskFoliagePercent = ReturnPercentValue(demaskFoliageFactor)
+   const demaskMovingPercent = ReturnPercentValue(demaskMovingFactor)
 
    return (
       <Table size='small' aria-label='Spotting table with view range and signal range'>
@@ -165,19 +161,19 @@ export default function Spotting() {
                   },
                ]}
             />
-            {demaskFoliageFactor && (
+            {demaskFoliagePercent !== 0 && (
                <TableRowComponent
                   iconSrc='/icons/spot/demaskFoliageFactor.png'
                   titleText='Concealment of enemy vehicles behind foliage'
-                  valueText={parseFloat(demaskFoliageFactor.toFixed(2))}
+                  valueText={demaskFoliagePercent}
                   unit='%'
                />
             )}
-            {demaskMovingFactor && (
+            {demaskMovingPercent !== 0 && (
                <TableRowComponent
                   iconSrc='/icons/spot/demaskMovingFactor.png'
                   titleText='Concealment of moving enemy vehicles'
-                  valueText={parseFloat(demaskMovingFactor.toFixed(2))}
+                  valueText={demaskMovingPercent}
                   unit='%'
                />
             )}

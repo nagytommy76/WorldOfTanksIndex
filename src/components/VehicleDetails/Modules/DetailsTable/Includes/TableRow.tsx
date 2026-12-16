@@ -50,7 +50,7 @@ export default function TableRowComponent({
 
    return (
       <HtmlTooltip title={TooltipTitle}>
-         <TableRow className='h-[30px]' sx={rowTint ? { backgroundColor: rowTint } : undefined} hover>
+         <TableRow className='h-[30px]' sx={rowTint ? { backgroundColor: rowTint } : undefined}>
             <TableCell component='th' scope='row' className='px-0 py-1'>
                <div className={`${paddingLeft ? 'pl-7' : ''} flex felx-row items-center gap-2`}>
                   {iconSrc && (

@@ -23,7 +23,7 @@ function getBoosterModifierKey(booster: IDevice) {
 export default function useSelected(booster: IDevice) {
    const { isBlocked, isSelected, setISSelected, setIsBolcked } = useBlocked()
 
-   const { crewDispatch } = useContext(CrewContext)
+   const { crewDispatch, hasAppliedCrewBooster } = useContext(CrewContext)
    const {
       deviceDispatch,
       deviceReducer: { incompatibleDevices, appliedBattleBoosterModifiers },
@@ -47,7 +47,7 @@ export default function useSelected(booster: IDevice) {
 
    /**
     * @description The booster is blocked until a device with the same archeType is selected,
-    * or while another booster is applied.
+    * or while another booster or a crew directive is applied (one directive slot per vehicle).
     * If the device gets deselected while this booster is applied, the booster is removed too.
     */
    useEffect(() => {
@@ -64,10 +64,12 @@ export default function useSelected(booster: IDevice) {
       }
 
       const isOtherBoosterApplied = appliedBoosters.length > 0 && !isThisBoosterApplied
-      setIsBolcked(isOtherBoosterApplied)
+      const isCrewDirectiveApplied = hasAppliedCrewBooster !== undefined
+      setIsBolcked(isOtherBoosterApplied || isCrewDirectiveApplied)
       setISSelected(!isThisBoosterApplied)
    }, [
       appliedBattleBoosterModifiers,
+      hasAppliedCrewBooster,
       booster.icon,
       modifierKey,
       incompatibleDevices,

@@ -1,4 +1,4 @@
-export type DeviceTypes = Exclude<OverlayTypes, 'none' | 'supplySlotActive'>
+export type DeviceTypes = Exclude<OverlayTypes, 'none' | 'supplySlotActive' | 'boosters'>
 
 export type SupplySlotTypes = 'mobility' | 'survivability' | 'firepower' | 'stealth'
 

@@ -1,6 +1,10 @@
 import createBaseFieldModTransformer, {
    createPairFieldModTransformer,
 } from '@/src/utils/FieldModifications/ApplyFieldModifications'
+import { createDeviceTransformer } from '@/utils/ApplyModifiers'
+import applyStatPipeline from '@/utils/applyStatPipeline'
+import ReturnPercentValue from '@/helpers/returnPercentValue'
+import type { DeviceModifiers } from '@/DevicesContext/Types'
 
 describe('createBaseFieldModTransformer', () => {
    it('should return the same values when nothing is applied', () => {
@@ -103,5 +107,43 @@ describe('createPairFieldModTransformer', () => {
          4: { vehicleBackwardMaxSpeed: [{ name: 'vehicleBackwardMaxSpeed', operation: 'add', value: 3 }] },
       })
       expect(transform({ forwardSpeed: 60, backwardSpeed: 20 })).toEqual({ forwardSpeed: 58, backwardSpeed: 23 })
+   })
+})
+
+describe('demask factors (CVS + level 8 pair option)', () => {
+   const NEUTRAL_DEMASK = { demaskFoliageFactor: 1, demaskMovingFactor: 1 }
+
+   // Panoramic Triplex of the scout tree, level 8
+   const panoramicTriplex = createPairFieldModTransformer<typeof NEUTRAL_DEMASK>({
+      8: {
+         demaskMovingFactor: [{ name: 'demaskMovingFactor', operation: 'mul', value: 0.97 }],
+         demaskFoliageFactor: [{ name: 'demaskFoliageFactor', operation: 'mul', value: 1.03 }],
+      },
+   })
+
+   const commandersView = createDeviceTransformer<typeof NEUTRAL_DEMASK>({
+      commandersView: [
+         { name: 'demaskFoliageFactor', value: 0.85 },
+         { name: 'demaskMovingFactor', value: 0.85 },
+      ],
+   } as Partial<DeviceModifiers> as DeviceModifiers)
+
+   it('should apply the pair option without Commander\'s Vision System', () => {
+      const { demaskFoliageFactor, demaskMovingFactor } = applyStatPipeline(NEUTRAL_DEMASK, [panoramicTriplex])
+      expect(demaskFoliageFactor).toBeCloseTo(1.03)
+      expect(demaskMovingFactor).toBeCloseTo(0.97)
+      expect(ReturnPercentValue(demaskFoliageFactor)).toBe(3)
+      expect(ReturnPercentValue(demaskMovingFactor)).toBe(-3)
+   })
+
+   it('should multiply the pair option onto Commander\'s Vision System', () => {
+      const { demaskFoliageFactor, demaskMovingFactor } = applyStatPipeline(NEUTRAL_DEMASK, [
+         commandersView,
+         panoramicTriplex,
+      ])
+      expect(demaskFoliageFactor).toBeCloseTo(0.8755)
+      expect(demaskMovingFactor).toBeCloseTo(0.8245)
+      expect(ReturnPercentValue(demaskFoliageFactor)).toBe(-12.45)
+      expect(ReturnPercentValue(demaskMovingFactor)).toBe(-17.55)
    })
 })

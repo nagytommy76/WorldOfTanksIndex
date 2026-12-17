@@ -1,10 +1,10 @@
 import dbConnect from '@/lib/ConnectDB'
-import { NextResponse, NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
 
 import { CrewSkillModel } from '@Models/CrewSkillModel'
 import CrewSkills, { type CrewSkillRoles } from '@/Classes/CrewSkills'
 
-export async function GET(req: NextRequest) {
+export async function GET() {
    try {
       await dbConnect()
 

@@ -4,6 +4,7 @@
 
 1. `VehicleContext` (`src/components/VehicleDetails/Context/`) holds the selected modules (gun/turret/engine/chassis/radio/shells) via `VehicleReducer`, plus `ModifiersReducer` for shell modifiers. The `useSet*` hooks in `Context/Hooks/` seed it from `ITankData`. It renders a loading placeholder until `isVehicleReady`.
 2. `DeviceContext` holds equipped devices and battle boosters (`appliedDevicesModifiers`, `appliedBattleBoosterModifiers`).
+   - A vehicle has one directive slot: a device directive (`appliedBattleBoosterModifiers`) and a crew directive (`CrewContext.hasAppliedCrewBooster`) are mutually exclusive. The lock is derived from those two values in `useSelected` (device side) and `useSetBlocked` (crew side); there is no separate "slot" state.
 3. `CrewContext` builds `Commander`/`CrewMember` class instances (`CrewContext/Classes/`) from `tankDetails.crew`. It also listens to DeviceContext, so Improved Ventilation feeds into crew efficiency.
 
 Every displayed stat in `Modules/DetailsTable/*` (Firepower, Mobility, Spotting, Concealment, Survivability…) follows the same pattern: build a flat `{ statName: baseNumber }` object, then run it through `applyStatPipeline` (`src/utils/applyStatPipeline.ts`) with an ordered list of transformers inside `useMemo`:

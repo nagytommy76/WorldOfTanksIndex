@@ -1,0 +1,1 @@
+\res\packages\gui-part4.pkg\gui\maps\icons\vehicle_hub\mechanics\x128x128\

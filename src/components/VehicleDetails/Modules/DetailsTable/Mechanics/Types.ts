@@ -250,6 +250,27 @@ export type ExecutorMechanics = {
    }
 }
 
+export type VictoriousMechanics = {
+   mechanics: {
+      combatThrottleCooldown: number
+      combatThrottleDuration: number
+      enginePower: string
+      chassisRotationSpeed: string
+      speedLimits: string
+      vehicleGunShotDispersionChassisMovement: string
+      vehicleGunShotDispersionChassisRotation: string
+   }
+   combatThrottle: {
+      mechanicVariant: string
+      deployTime: number
+      duration: number
+      cooldown: number
+      modifiers: {
+         mul: Array<MulType>
+      }
+   }
+}
+
 // China --------------------------------------------------------------------------------------------------------
 
 export type Bz79Mechanics = {

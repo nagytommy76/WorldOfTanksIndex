@@ -27,6 +27,7 @@ export type MechanicNameKey =
    | 'shellCalibration'
    | 'autoreloaderSurge'
    | 'bustleFeed'
+   | 'combatThrottle'
 
 const MECHANIC_NAMES: Record<
    MechanicNameKey,
@@ -184,6 +185,15 @@ reveals an unspotted enemy, you also immediately become spotted. You can manuall
       description:
          'This mode provides a significant boost to engine power and top forward speed. The longer you drive forward, the more speed builds, allowing you to surge across the battlefield and cover large distances with ease.',
       icon: 'powerMode',
+   },
+   /**
+    * @description UK GB159_FV4602_Victorious
+    */
+   combatThrottle: {
+      name: 'Combat Throttle',
+      description:
+         'Activate the throttle for a temporary boost to engine power, speed, and maneuverability while maintaining reliable gun handling. This allows for agile, dynamic play without compromising combat effectiveness.',
+      icon: 'combatThrottle',
    },
    /**
     * @description UK GB147_FV4025_Contriver

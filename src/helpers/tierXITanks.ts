@@ -22,6 +22,7 @@ const TIER_XI_VEHICLES = [
    'GB147_FV4025_Contriver',
    'GB152_AT_FV230_Breaker',
    'GB158_Executor',
+   'GB159_FV4602_Victorious',
    'R228_KR_1',
    'R230_Object_432U',
    'A179_Black_Rock',

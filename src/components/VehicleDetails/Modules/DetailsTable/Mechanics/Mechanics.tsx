@@ -28,6 +28,7 @@ import type {
    Vz63PMechanics,
    Bv111Mechanics,
    CavMod71Mechanics,
+   VictoriousMechanics,
 } from './Types'
 import TIER_XI_VEHICLES from '@/src/helpers/tierXITanks'
 
@@ -52,6 +53,7 @@ import Fauteur from './Includes/france/Fauteur'
 // UK --------------
 import Breaker from './Includes/uk/Breaker'
 import Executor from './Includes/uk/Executor'
+import Victorious from './Includes/uk/Victorious'
 // China --------------
 import Bz79 from './Includes/china/Bz79'
 import PTZ78 from './Includes/china/PTZ78'
@@ -109,6 +111,8 @@ export default function Mechanics({ mechanics }: { mechanics: Record<string, unk
          return <Breaker mechanics={mechanics as BreakerMechanics} />
       case 'GB158_Executor':
          return <Executor mechanics={mechanics as ExecutorMechanics} />
+      case 'GB159_FV4602_Victorious':
+         return <Victorious mechanics={mechanics as VictoriousMechanics} />
       case 'Ch67_BZ_79':
          return <Bz79 mechanics={mechanics as Bz79Mechanics} />
       case 'Ch70_PTZ_78':

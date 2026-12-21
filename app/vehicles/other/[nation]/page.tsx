@@ -1,7 +1,10 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import dynamic from 'next/dynamic'
-import { flagSources } from '@/Base/FlagLinks/FlagLinks'
+import { notFound } from 'next/navigation'
+
 import returnVehicles from '@/lib/getVehicles'
+import { isNation, listingMetadata } from '@/lib/seo'
+
 import OrderContextProvider from '@/componentsVehiclesTable/Context/OrderContext'
 
 const VehiclesTable = dynamic(() => import('@/componentsVehiclesTable/VehiclesTable'))
@@ -12,15 +15,13 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
    const { nation } = await params
-   const nationText = flagSources[nation].text
-   return {
-      title: `Other and supertest, special vehicles for ${nationText} | World of Tanks Index`,
-      description: `Other and supertest, special vehicles for ${nationText} in World of Tanks game`,
-   }
+   if (!isNation(nation)) notFound()
+   return listingMetadata('other', nation)
 }
 
-export default async function page({ params }: { params: Promise<{ nation: string }> }) {
+export default async function page({ params }: Props) {
    const { nation } = await params
+   if (!isNation(nation)) notFound()
    const allSupertestVehicles = await returnVehicles(nation, 'other')
 
    return (

@@ -1,4 +1,8 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+
+import returnVehicles from '@/lib/getVehicles'
+import { isNation, listingMetadata } from '@/lib/seo'
 
 import VehiclesTable from '@/componentsVehiclesTable/VehiclesTable'
 import OrderContextProvider from '@/componentsVehiclesTable/Context/OrderContext'
@@ -9,18 +13,13 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
    const { nation } = await params
-   const nationText = flagSources[nation].text
-   return {
-      title: `Tech tree for ${nationText} vehicles | World of Tanks Index`,
-      description: `Tech tree for ${nationText} vehicles in World of Tanks game`,
-   }
+   if (!isNation(nation)) notFound()
+   return listingMetadata('techtree', nation)
 }
 
-import returnVehicles from '@/lib/getVehicles'
-import { flagSources } from '@/Base/FlagLinks/FlagLinks'
-
-export default async function page({ params }: { params: Promise<{ nation: string }> }) {
+export default async function page({ params }: Props) {
    const { nation } = await params
+   if (!isNation(nation)) notFound()
    const allTechTreeVehicles = await returnVehicles(nation)
    return (
       <OrderContextProvider>

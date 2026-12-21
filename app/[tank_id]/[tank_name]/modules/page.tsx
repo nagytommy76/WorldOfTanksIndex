@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { getVehicleDetails } from '@/lib/queries/vehicles'
+import getHeaderData from '@/lib/getHeaderData'
+import { pageMetadata, vehicleDisplayName, vehicleImage, vehiclePath, vehicleSummary } from '@/lib/seo'
 
+import VehicleJsonLd from '@/VehicleDetails/VehicleJsonLd'
 import ModuleSelect from '@/VehicleDetails/Modules/ModuleSelect/ModuleSelect'
 import DetailsTable from '@/VehicleDetails/Modules/DetailsTable/DetailsTable'
 
@@ -14,12 +17,19 @@ import FieldModificationContextProvider from '@/VehicleContext/FieldModification
 type Params = Promise<{ tank_id: string; tank_name: string }>
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-   const { tank_name } = await params
-   const tankName = tank_name?.split('_').slice(1).join(' ')
-   return {
-      title: `${tankName} | Details | World of Tanks Index`,
-      description: `Vehicle details for ${tankName} with Mastery Badge requirements, Marks of Excellence and Modules.`,
-   }
+   const { tank_id, tank_name } = await params
+   // Cached: the layout's Header runs the same query
+   const vehicle = await getHeaderData(tank_name, tank_id)
+   if (!vehicle) notFound()
+
+   const name = vehicleDisplayName(vehicle)
+   const summary = vehicleSummary(vehicle)
+   return pageMetadata({
+      title: `${name} – ${summary} Stats & Modules`,
+      description: `${name} (${summary}) stats from the game files: penetration, damage, armor, mobility, view range and camo for every module, crew skill and equipment.`,
+      path: vehiclePath(vehicle, 'modules'),
+      image: vehicleImage(vehicle),
+   })
 }
 
 // Big tank image: Vehicle tag: "tag": "G89_Leopard1" -> .toLocaleLowerCase() method needed
@@ -31,22 +41,25 @@ export default async function page({ params }: { params: Params }) {
    if (!tankStats) notFound()
 
    return (
-      <VehicleContextProvider tankDetails={tankStats}>
-         <DeviceContextProvider>
-            <CrewContextProvider crewMembers={tankStats.crew}>
-               <FieldModificationContextProvider>
-                  <section
-                     className={`
-               flex w-full min-h-screen flex-col gap-0 p-2 xl:flex-row xl:gap-5
-               xl:justify-between bg-neutral-900 rounded-lg xl:p-3
-               `}
-                  >
-                     <ModuleSelect />
-                     <DetailsTable />
-                  </section>
-               </FieldModificationContextProvider>
-            </CrewContextProvider>
-         </DeviceContextProvider>
-      </VehicleContextProvider>
+      <>
+         <VehicleJsonLd tank_id={tank_id} tank_name={tank_name} tab='modules' />
+         <VehicleContextProvider tankDetails={tankStats}>
+            <DeviceContextProvider>
+               <CrewContextProvider crewMembers={tankStats.crew}>
+                  <FieldModificationContextProvider>
+                     <section
+                        className={`
+                  flex w-full min-h-screen flex-col gap-0 p-2 xl:flex-row xl:gap-5
+                  xl:justify-between bg-neutral-900 rounded-lg xl:p-3
+                  `}
+                     >
+                        <ModuleSelect />
+                        <DetailsTable />
+                     </section>
+                  </FieldModificationContextProvider>
+               </CrewContextProvider>
+            </DeviceContextProvider>
+         </VehicleContextProvider>
+      </>
    )
 }

@@ -1,42 +1,67 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import type { IMoe } from '@/types/MOE/moeTypes'
 import type { Params } from '@/types/types'
 
 import getPoliroid from '@/lib/getPoliroid'
-
-import Typography from '@mui/material/Typography'
+import getHeaderData from '@/lib/getHeaderData'
+import {
+   formatNumber,
+   pageMetadata,
+   vehicleDisplayName,
+   vehicleImage,
+   vehiclePath,
+   vehicleSummary,
+} from '@/lib/seo'
 
 import Moe from '@/components/Moe/Moe'
+import NoChartData from '@/Base/LineChart/Includes/NoChartData'
+import VehicleJsonLd from '@/VehicleDetails/VehicleJsonLd'
+
+/**
+ * Newest day first, or undefined when Poliroid has no data (below Tier V, or no Wargaming id).
+ * generateMetadata and the page both call it: Next.js runs the GET fetch only once per request.
+ */
+async function getMarks(tank_id: string): Promise<IMoe[] | undefined> {
+   if (tank_id === 'null') return undefined
+   const marks = (await getPoliroid(Number(tank_id), 'gunmarks')) as IMoe[] | undefined
+   return marks?.length ? marks : undefined
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-   const { tank_name } = await params
-   const tankName = tank_name?.split('_').slice(1).join(' ')
-   return {
-      title: `${tankName} | Marks of Excellence | World of Tanks Index`,
-      description: `Vehicle details for ${tankName} with WN8, Marks of Excellence and Modules.`,
-   }
+   const { tank_id, tank_name } = await params
+   const [vehicle, marks] = await Promise.all([getHeaderData(tank_name, tank_id), getMarks(tank_id)])
+   if (!vehicle) notFound()
+
+   const name = vehicleDisplayName(vehicle)
+   const latest = marks?.[0]?.marks
+   return pageMetadata({
+      title: `${name} Marks of Excellence (MoE) Requirements`,
+      description: latest
+         ? `Combined damage needed for ${name} Marks of Excellence on EU: 1 mark (65%) ${formatNumber(latest[65])}, 2 marks (85%) ${formatNumber(latest[85])}, 3 marks (95%) ${formatNumber(latest[95])}. Daily history for EU, NA and Asia.`
+         : `Marks of Excellence damage requirements for the ${name} (${vehicleSummary(vehicle)}) on the EU, NA and Asia servers.`,
+      path: vehiclePath(vehicle, 'gunmarks'),
+      image: vehicleImage(vehicle),
+      // Nothing to show: keep the empty page out of search results
+      noindex: !latest,
+   })
 }
 
 export default async function page({ params }: { params: Params }) {
    const { tank_id, tank_name } = await params
-   const tankName = tank_name?.split('_').slice(1).join(' ')
-   const marksOfExcellence = (await getPoliroid(Number(tank_id), 'gunmarks')) as IMoe[]
+   const [vehicle, marksOfExcellence] = await Promise.all([getHeaderData(tank_name, tank_id), getMarks(tank_id)])
+   if (!vehicle) notFound()
 
-   if (!marksOfExcellence)
-      return (
-         <section
-            className='py-12 px-6'
-            style={{
-               borderRadius: 5,
-               background: 'radial-gradient(1200px 400px at 50% 0%, #1a253f 0%, #0b1220 45%, #050813 100%)',
-            }}
-         >
-            <header style={{ textAlign: 'center', marginBottom: 12 }} className='relative'>
-               <Typography gutterBottom variant='h5' fontWeight={700}>
-                  {tankName} has no marks of excellence, only above Tier V
-               </Typography>
-            </header>
-         </section>
-      )
-   return <Moe marksOfExcellence={marksOfExcellence} />
+   return (
+      <>
+         <VehicleJsonLd tank_id={tank_id} tank_name={tank_name} tab='gunmarks' />
+         {marksOfExcellence ? (
+            <Moe marksOfExcellence={marksOfExcellence} />
+         ) : (
+            <NoChartData>
+               {vehicleDisplayName(vehicle)} has no marks of excellence, only above Tier V
+            </NoChartData>
+         )}
+      </>
+   )
 }

@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import type { IMoe, IMastery } from '@/types/MOE/moeTypes'
 
 export default function useSlider(data: IMoe[] | IMastery[]) {
-   const [moe, setMoe] = useState<IMastery[] | IMoe[]>([])
+   const [moe, setMoe] = useState<(IMoe | IMastery)[]>([])
    const NUMBER_OF_DAYS = 21
 
    useEffect(() => {

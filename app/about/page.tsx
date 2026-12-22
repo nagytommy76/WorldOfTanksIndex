@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 
 import Divider from '@mui/material/Divider'
 
@@ -10,11 +11,12 @@ import Faq from '@/componentsAbout/Faq'
 import Creator from '@/componentsAbout/Creator'
 import Roadmap from '@/componentsAbout/Roadmap'
 
-export const metadata: Metadata = {
-   title: 'About | World of Tanks Index',
+export const metadata: Metadata = pageMetadata({
+   title: 'About',
    description:
       'What is the World of Tanks Index? Vehicle stats straight from the game files, module and crew configurator, Marks of Excellence and Mastery Badge requirements.',
-}
+   path: '/about',
+})
 
 export default function page() {
    return (

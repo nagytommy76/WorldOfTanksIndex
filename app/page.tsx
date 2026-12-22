@@ -1,9 +1,30 @@
+import type { Metadata } from 'next'
+
+import { pageMetadata, SITE_NAME, SITE_URL } from '@/lib/seo'
+
 import HeaderSection from '@/componentsMainPage/HeaderSection'
 import PopularTanks from '@/componentsMainPage/PopularTanks'
 
 import Typography from '@mui/material/Typography'
 
 import FlagLinks from '@/componentsVehiclesTable/Includes/FlagLinks'
+import JsonLd from '@/Base/JsonLd'
+
+export const metadata: Metadata = pageMetadata({
+   title: { absolute: `${SITE_NAME}: Tank Stats, Marks of Excellence & Mastery` },
+   description:
+      'Stats for every World of Tanks vehicle from the game files, a module and crew configurator, and daily Marks of Excellence and Mastery Badge requirements.',
+   path: '/',
+})
+
+// Google uses this to pick the site name it shows in search results
+const websiteJsonLd = {
+   '@context': 'https://schema.org',
+   '@type': 'WebSite',
+   name: SITE_NAME,
+   alternateName: ['WoT Index', 'Tank Index'],
+   url: SITE_URL,
+}
 
 function HeaderText({ children }: { children: React.ReactNode }) {
    return (
@@ -16,6 +37,7 @@ function HeaderText({ children }: { children: React.ReactNode }) {
 export default function Home() {
    return (
       <section className='min-h-screen'>
+         <JsonLd data={websiteJsonLd} />
          <HeaderSection />
          <PopularTanks />
          <section className='xl:min-h-[400px]'>

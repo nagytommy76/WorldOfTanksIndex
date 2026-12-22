@@ -54,7 +54,8 @@ export default function TabsProvider({ baseHref }: { baseHref: string }) {
    const pathname = usePathname().split('/')
    const currentPath = pathname[pathname.length - 1]
 
-   const [value, setValue] = useState<number>(PATHS[currentPath].index)
+   // false = no tab selected (e.g. on /[tank_id]/[tank_name] before it redirects to /modules)
+   const [value, setValue] = useState<number | false>(PATHS[currentPath]?.index ?? false)
 
    const handleChange = (event: React.SyntheticEvent, newValue: number) => {
       setValue(newValue)

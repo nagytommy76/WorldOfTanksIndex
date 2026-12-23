@@ -1,0 +1,35 @@
+# Files that are NOT sent to Docker when building the image.
+# Smaller build context = faster builds, and secrets can never end up inside the image.
+
+# Secrets: the server reads MONGODB_URI from its own .env at runtime instead
+.env*
+
+# Installed and built inside the image, never copied from your machine
+node_modules
+.next
+.swc
+*.tsbuildinfo
+next-env.d.ts
+
+# Git, CI and editor files
+.git
+.github
+.vscode
+
+# Tests and coverage (they run in GitHub Actions, not in the image)
+__tests__
+coverage
+jest.config.ts
+jest.setup.ts
+
+# Docs and notes
+@Context
+docs
+*.md
+TODO.txt
+
+# Deployment files themselves
+Dockerfile
+.dockerignore
+compose.yaml
+caddy

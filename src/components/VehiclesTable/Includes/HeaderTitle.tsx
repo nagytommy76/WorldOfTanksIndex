@@ -31,28 +31,28 @@ export default function HeaderTitle() {
       case 'techtree':
          return (
             <TypeText>
-               Tech tree for {pathname && title[pathname.replace(`/vehicles/${vehicleType}/`, '')].title}
+               Tech tree for {pathname && title[pathname.replace(`/vehicles/${vehicleType}/`, '')]?.title}
             </TypeText>
          )
       case 'premium':
          return (
             <TypeText>
                Premium vehicles of{' '}
-               {pathname && title[pathname.replace(`/vehicles/${vehicleType}/`, '')].title}
+               {pathname && title[pathname.replace(`/vehicles/${vehicleType}/`, '')]?.title}
             </TypeText>
          )
       case 'collectors':
          return (
             <TypeText>
                Collector vehicles of{' '}
-               {pathname && title[pathname.replace(`/vehicles/${vehicleType}/`, '')].title}
+               {pathname && title[pathname.replace(`/vehicles/${vehicleType}/`, '')]?.title}
             </TypeText>
          )
       case 'other':
          return (
             <TypeText>
                Supertest vehicles of{' '}
-               {pathname && title[pathname.replace(`/vehicles/${vehicleType}/`, '')].title}
+               {pathname && title[pathname.replace(`/vehicles/${vehicleType}/`, '')]?.title}
             </TypeText>
          )
       default:

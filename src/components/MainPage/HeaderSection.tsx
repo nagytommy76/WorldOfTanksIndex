@@ -19,7 +19,12 @@ export default function HeaderSection() {
          />
          <div className='w-full h-full absolute top-0 bg-[rgba(0,0,0,0.55)]' />
          <section className='w-full h-full absolute top-0 flex flex-col items-center justify-center gap-10'>
-            <Typography variant='h2' textAlign='center' className='mx-2 text-4xl font-semibold xl:text-6xl'>
+            <Typography
+               variant='h2'
+               component='h1'
+               textAlign='center'
+               className='mx-2 text-4xl font-semibold xl:text-6xl'
+            >
                Welcome to the <span className='text-amber-600'>World of Tanks Index </span>
                page!
             </Typography>

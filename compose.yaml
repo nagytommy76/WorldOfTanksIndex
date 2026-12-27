@@ -1,0 +1,42 @@
+# Production setup on the VPS. GitHub Actions copies this file to ~/tankindex on the server.
+# Start or update everything with:  docker compose pull && docker compose up -d
+
+# Shared by both services: keep at most 3 x 10 MB of logs each, so logs can never fill the disk
+x-logging: &default-logging
+   driver: json-file
+   options:
+      max-size: '10m'
+      max-file: '3'
+
+services:
+   app:
+      # Built and pushed by GitHub Actions. Roll back with: IMAGE_TAG=sha-<commit> docker compose up -d
+      image: ghcr.io/nagytommy76/worldoftanksindex:${IMAGE_TAG:-latest}
+      restart: unless-stopped
+      # MONGODB_URI lives only in the server's .env file (never in git, never in the image)
+      env_file: .env
+      volumes:
+         - next-cache:/app/.next/cache
+      # No "ports:" on purpose: the app is reachable only through Caddy, on Docker's internal network
+      logging: *default-logging
+
+   caddy:
+      image: caddy:2-alpine
+      restart: unless-stopped
+      depends_on:
+         - app
+      ports:
+         - '80:80' # HTTP: Let's Encrypt checks + redirect to HTTPS
+         - '443:443' # HTTPS
+         - '443:443/udp' # HTTP/3
+      volumes:
+         # The whole folder is mounted (not just the file), so a Caddyfile replaced by a deploy is seen by Caddy
+         - ./caddy:/etc/caddy:ro
+         - caddy-data:/data # HTTPS certificates: keep this volume, or Caddy has to request new ones
+         - caddy-config:/config
+      logging: *default-logging
+
+volumes:
+   next-cache:
+   caddy-data:
+   caddy-config:

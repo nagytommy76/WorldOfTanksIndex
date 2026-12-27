@@ -1,0 +1,149 @@
+# CI/CD pipeline: test -> build Docker image -> deploy to the VPS -> check the live site.
+# Step-by-step explanation: docs/DEPLOYMENT.md
+
+name: CI/CD
+
+on:
+   # Every push to main is tested and, if green, deployed
+   push:
+      branches: [main]
+   # Pull requests are only tested, never deployed
+   pull_request:
+   # Adds a "Run workflow" button in the Actions tab (for example to redeploy without a new commit)
+   workflow_dispatch:
+
+env:
+   # GHCR image names must be lowercase
+   IMAGE_NAME: ghcr.io/nagytommy76/worldoftanksindex
+
+jobs:
+   test:
+      name: Lint & test
+      runs-on: ubuntu-latest
+      env:
+         # Where mongodb-memory-server (used by the DB tests) keeps its MongoDB binary, so it can be cached
+         MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
+      steps:
+         - name: Check out the code
+           uses: actions/checkout@v7
+
+         - name: Set up Node.js
+           uses: actions/setup-node@v7
+           with:
+              node-version: 22
+              cache: npm
+
+         - name: Cache the MongoDB test binary
+           uses: actions/cache@v6
+           with:
+              path: ~/.cache/mongodb-binaries
+              key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+         - name: Install dependencies
+           run: npm ci
+
+         - name: Lint
+           run: npm run lint
+
+         - name: Test
+           run: npm test
+
+   build:
+      name: Build & push Docker image
+      needs: test
+      # Only for the main branch (pull requests have a different ref, so they stop after "test")
+      if: github.ref == 'refs/heads/main'
+      runs-on: ubuntu-latest
+      permissions:
+         contents: read
+         packages: write # allows pushing the image to ghcr.io
+      steps:
+         - name: Check out the code
+           uses: actions/checkout@v7
+
+         - name: Set up Docker Buildx
+           uses: docker/setup-buildx-action@v4
+
+         - name: Log in to GitHub Container Registry
+           uses: docker/login-action@v4
+           with:
+              registry: ghcr.io
+              username: ${{ github.actor }}
+              password: ${{ secrets.GITHUB_TOKEN }}
+
+         - name: Decide image tags and labels
+           id: meta
+           uses: docker/metadata-action@v6
+           with:
+              images: ${{ env.IMAGE_NAME }}
+              # "latest" is what the server runs; "sha-<short commit>" is kept for rollbacks
+              tags: |
+                 type=raw,value=latest
+                 type=sha
+
+         - name: Build and push the image
+           uses: docker/build-push-action@v7
+           with:
+              context: .
+              push: true
+              tags: ${{ steps.meta.outputs.tags }}
+              labels: ${{ steps.meta.outputs.labels }}
+              # Reuse unchanged layers from earlier runs, so builds are faster
+              cache-from: type=gha
+              cache-to: type=gha,mode=max
+
+   deploy:
+      name: Deploy to VPS
+      needs: build
+      runs-on: ubuntu-latest
+      # Shows deployments on the repo page; secrets can be stored on this environment
+      environment:
+         name: production
+         url: https://tankindex.eu
+      # Never run two deploys at the same time; a new one waits for the running one to finish
+      concurrency:
+         group: production
+         cancel-in-progress: false
+      permissions:
+         contents: read
+         packages: read # lets the server pull the image, even if the repo is private
+      steps:
+         - name: Check out the code
+           uses: actions/checkout@v7
+
+         - name: Copy compose.yaml and the Caddyfile to the server
+           uses: appleboy/scp-action@v1
+           with:
+              host: ${{ secrets.VPS_HOST }}
+              username: ${{ secrets.VPS_USER }}
+              key: ${{ secrets.VPS_SSH_KEY }}
+              port: ${{ secrets.VPS_PORT || 22 }}
+              source: compose.yaml,caddy/Caddyfile
+              # Relative to the deploy user's home folder: ~/tankindex
+              target: tankindex
+
+         - name: Pull the new image and restart the app
+           uses: appleboy/ssh-action@v1
+           env:
+              GHCR_USER: ${{ github.actor }}
+              GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+           with:
+              host: ${{ secrets.VPS_HOST }}
+              username: ${{ secrets.VPS_USER }}
+              key: ${{ secrets.VPS_SSH_KEY }}
+              port: ${{ secrets.VPS_PORT || 22 }}
+              envs: GHCR_USER,GHCR_TOKEN
+              script: |
+                 set -e
+                 cd ~/tankindex
+                 echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+                 docker compose pull
+                 docker compose up -d --remove-orphans
+                 docker logout ghcr.io
+                 # Apply Caddyfile changes without downtime
+                 docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
+                 # Delete old, unused images so the disk doesn't fill up
+                 docker image prune -f
+
+         - name: Check that the site responds
+           run: curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --output /dev/null https://tankindex.eu

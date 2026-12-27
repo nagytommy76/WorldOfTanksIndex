@@ -39,6 +39,13 @@ Deployment target: `https://tankindex.eu` (`metadataBase`, `app/robots.ts` and `
 - `/vehicles/{techtree|premium|collectors|other}/[nation]` lists vehicles (filterable table under `src/components/VehiclesTable`, ordering in `OrderContext`).
 - `/[tank_id]/[tank_name]` (plus `/modules`, `/mastery`, `/gunmarks`) is the vehicle detail page. `tank_name` is the vehicle's `xmlId`. The API treats `tank_id === 'null'` as "look up by `xmlId` only".
 
+## Deployment
+
+- Production runs on an Ubuntu VPS with Docker Compose (`compose.yaml`): the `app` container (image built by `Dockerfile` from the `output: 'standalone'` build) behind `caddy` (automatic HTTPS, config in `caddy/Caddyfile`). `MONGODB_URI` comes from a `.env` file that exists only on the server.
+- `.github/workflows/deploy.yml`: a push to `main` runs lint + test → builds and pushes `ghcr.io/nagytommy76/worldoftanksindex` → deploys over SSH → smoke-tests the live site. Pull requests run only lint + test.
+- **The Docker build has no database access.** Pages render at request time (`dynamic = 'force-dynamic'` in the root layout and in `app/sitemap.ts`). Don't add build-time DB queries (`generateStaticParams`, `revalidate` on DB-backed routes) without also giving the build a database.
+- Full step-by-step guide: `docs/DEPLOYMENT.md`.
+
 ## Conventions
 
 - Formatting: 3-space indent, single quotes, no semicolons, JSX single-quoted attributes.

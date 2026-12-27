@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
       minimumCacheTTL: 2678400,
       remotePatterns: [new URL('http://api.worldoftanks.eu/**'), new URL('https://eu-wotp.wgcdn.co/**')],
    },
+   // Build a minimal server for the Docker image
+   output: 'standalone',
 }
 
 export default nextConfig

@@ -9,6 +9,9 @@ import Providers from '@/ProvidersProviders'
 import Footer from '@/components/Footer/Footer'
 import Navbar from '@/componentsNavbar/Navbar'
 
+// Render at request time, because the database is not available during the build
+export const dynamic = 'force-dynamic'
+
 const montserrat = Montserrat({
    subsets: ['latin'],
 })

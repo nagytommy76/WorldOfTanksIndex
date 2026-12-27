@@ -6,8 +6,9 @@ import dbConnect from '@/lib/ConnectDB'
 import { VehicleModel } from '@Models/TankModel'
 import { SITE_URL, hasWargamingId, nationAdjectives, vehiclePath } from '@/lib/seo'
 
-// Rebuilt at most once a day, so new vehicles show up without a redeploy
-export const revalidate = 86400
+// Generated on every request: the database is not available during the Docker build,
+// so a build-time sitemap would list no vehicles. Only crawlers request it, and the query is small.
+export const dynamic = 'force-dynamic'
 
 const CATEGORIES: VehicleCategory[] = ['techtree', 'premium', 'collectors', 'other']
 

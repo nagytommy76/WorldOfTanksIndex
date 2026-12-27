@@ -1,0 +1,15 @@
+# Caddy gets and renews free HTTPS certificates for these domains automatically,
+# as long as their DNS points at this server and ports 80 + 443 are open.
+# Docs: https://caddyserver.com/docs/caddyfile
+
+# Send www visitors to the main domain, keeping the path (www.tankindex.eu/about -> tankindex.eu/about)
+www.tankindex.eu {
+	redir https://tankindex.eu{uri} permanent
+}
+
+tankindex.eu {
+	# Compress responses
+	encode zstd gzip
+	# Forward every request to the Next.js container ("app" is its service name in compose.yaml)
+	reverse_proxy app:3000
+}

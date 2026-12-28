@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
    },
    // Build a minimal server for the Docker image
    output: 'standalone',
+   cacheComponents: true,
 }
 
 export default nextConfig

@@ -18,6 +18,11 @@ import Mastery from '@/components/Mastery/Mastery'
 import NoChartData from '@/Base/LineChart/Includes/NoChartData'
 import VehicleJsonLd from '@/VehicleDetails/VehicleJsonLd'
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 /**
  * Newest day first, or undefined when Poliroid has no data (e.g. no Wargaming id).
  * generateMetadata and the page both call it: Next.js runs the GET fetch only once per request.

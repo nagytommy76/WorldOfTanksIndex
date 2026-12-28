@@ -1,3 +1,4 @@
+'use cache'
 import type { Metadata } from 'next'
 import { Montserrat } from 'next/font/google'
 import './globals.css'
@@ -9,8 +10,10 @@ import Providers from '@/ProvidersProviders'
 import Footer from '@/components/Footer/Footer'
 import Navbar from '@/componentsNavbar/Navbar'
 
-// Render at request time, because the database is not available during the build
-export const dynamic = 'force-dynamic'
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false
 
 const montserrat = Montserrat({
    subsets: ['latin'],
@@ -51,7 +54,7 @@ export const metadata: Metadata = {
    twitter: { card: 'summary_large_image' },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
    children,
 }: Readonly<{
    children: React.ReactNode

@@ -14,6 +14,11 @@ import DeviceContextProvider from '@/VehicleContext/DevicesContext/DeviceContext
 import CrewContextProvider from '@/VehicleContext/CrewContext/CrewContext'
 import FieldModificationContextProvider from '@/VehicleContext/FieldModificationContext/FieldModificationContext'
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 type Params = Promise<{ tank_id: string; tank_name: string }>
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {

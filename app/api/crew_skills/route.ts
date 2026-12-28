@@ -1,10 +1,13 @@
 import dbConnect from '@/lib/ConnectDB'
 import { NextResponse } from 'next/server'
+import { io } from 'next/cache'
 
 import { CrewSkillModel } from '@Models/CrewSkillModel'
 import CrewSkills, { type CrewSkillRoles } from '@/Classes/CrewSkills'
 
 export async function GET() {
+   // Without this the response would be prerendered during the build, which has no database
+   await io()
    try {
       await dbConnect()
 

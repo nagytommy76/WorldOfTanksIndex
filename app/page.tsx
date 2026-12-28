@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 
 import { pageMetadata, SITE_NAME, SITE_URL } from '@/lib/seo'
@@ -9,6 +10,11 @@ import Typography from '@mui/material/Typography'
 
 import FlagLinks from '@/componentsVehiclesTable/Includes/FlagLinks'
 import JsonLd from '@/Base/JsonLd'
+
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
 
 export const metadata: Metadata = pageMetadata({
    title: { absolute: `${SITE_NAME}: Tank Stats, Marks of Excellence & Mastery` },
@@ -39,7 +45,9 @@ export default function Home() {
       <section className='min-h-screen'>
          <JsonLd data={websiteJsonLd} />
          <HeaderSection />
-         <PopularTanks />
+         <Suspense fallback={<section id='popularTanks' className='min-h-screen' />}>
+            <PopularTanks />
+         </Suspense>
          <section className='xl:min-h-[400px]'>
             <HeaderText>Explore more Tech Tree vehicles</HeaderText>
             <FlagLinks opacity={100} vehicleTypeProp={'techtree'} flagSize={85} />

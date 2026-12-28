@@ -1,14 +1,11 @@
 import type { MetadataRoute } from 'next'
+import { io } from 'next/cache'
 import type { ITankData } from '@/types/VehicleDetails/Vehicle'
 import type { VehicleCategory } from '@/lib/queries/vehicles'
 
 import dbConnect from '@/lib/ConnectDB'
 import { VehicleModel } from '@Models/TankModel'
 import { SITE_URL, hasWargamingId, nationAdjectives, vehiclePath } from '@/lib/seo'
-
-// Generated on every request: the database is not available during the Docker build,
-// so a build-time sitemap would list no vehicles. Only crawlers request it, and the query is small.
-export const dynamic = 'force-dynamic'
 
 const CATEGORIES: VehicleCategory[] = ['techtree', 'premium', 'collectors', 'other']
 
@@ -25,7 +22,11 @@ async function getVehiclePages(): Promise<MetadataRoute.Sitemap> {
 
       return vehicles.flatMap((vehicle) => {
          const pages: MetadataRoute.Sitemap = [
-            { url: `${SITE_URL}${vehiclePath(vehicle, 'modules')}`, changeFrequency: 'monthly', priority: 0.7 },
+            {
+               url: `${SITE_URL}${vehiclePath(vehicle, 'modules')}`,
+               changeFrequency: 'monthly',
+               priority: 0.7,
+            },
          ]
          if (hasWargamingId(vehicle)) {
             if (vehicle.tier >= 5)
@@ -34,7 +35,11 @@ async function getVehiclePages(): Promise<MetadataRoute.Sitemap> {
                   changeFrequency: 'daily',
                   priority: 0.6,
                })
-            pages.push({ url: `${SITE_URL}${vehiclePath(vehicle, 'mastery')}`, changeFrequency: 'daily', priority: 0.5 })
+            pages.push({
+               url: `${SITE_URL}${vehiclePath(vehicle, 'mastery')}`,
+               changeFrequency: 'daily',
+               priority: 0.5,
+            })
          }
          return pages
       })
@@ -46,6 +51,10 @@ async function getVehiclePages(): Promise<MetadataRoute.Sitemap> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+   // Generated on every request: the database is not available during the Docker build,
+   // so a build-time sitemap would list no vehicles. Only crawlers request it, and the query is small.
+   await io()
+
    const nationPages = CATEGORIES.flatMap((category) =>
       Object.keys(nationAdjectives).map((nation) => ({
          url: `${SITE_URL}/vehicles/${category}/${nation}`,

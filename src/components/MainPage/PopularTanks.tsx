@@ -1,3 +1,5 @@
+import { io } from 'next/cache'
+
 import dbConnect from '@/lib/ConnectDB'
 import { VehicleModel } from '@Models/TankModel'
 
@@ -92,6 +94,8 @@ async function getPopularTanks(): Promise<CardTanksType[] | undefined> {
 }
 
 export default async function PopularTanks() {
+   // Query at request time: Mongoose reads the clock, and the Docker build has no database
+   await io()
    const popularTanks = await getPopularTanks()
    return (
       <section id='popularTanks' className='max-w-[1200px] mx-auto scroll-mt-27'>

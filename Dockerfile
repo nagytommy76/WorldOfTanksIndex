@@ -3,7 +3,7 @@
 # Production image for the World of Tanks Index (Next.js "standalone" output).
 # Based on the official example: https://github.com/vercel/next.js/tree/canary/examples/with-docker
 # Every stage starts from the same small Debian-based Node.js image.
-ARG NODE_VERSION=22-slim
+ARG NODE_VERSION=26.15.1-slim
 
 # ---------- 1. deps: install node_modules ----------
 FROM node:${NODE_VERSION} AS deps

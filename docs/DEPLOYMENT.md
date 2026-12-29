@@ -497,7 +497,7 @@ Open `.github/workflows/deploy.yml` next to this section.
 Runs on a fresh Ubuntu machine GitHub provides (`runs-on: ubuntu-latest`):
 
 1. `actions/checkout`: downloads your code.
-2. `actions/setup-node` with `node-version: 22` and `cache: npm`: installs Node.js and reuses npm's download cache between runs.
+2. `actions/setup-node` with `node-version: 26.15.1` and `cache: npm`: installs Node.js and reuses npm's download cache between runs.
 3. `actions/cache` for `~/.cache/mongodb-binaries`: your DB tests use `mongodb-memory-server`, which downloads a MongoDB binary. The cache keeps it between runs.
 4. `npm ci`: a clean install exactly as written in `package-lock.json`.
 5. `npm run lint` and `npm test`: if either fails, the run stops and **nothing is deployed**.

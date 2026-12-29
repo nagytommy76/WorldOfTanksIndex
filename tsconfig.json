@@ -1,61 +1,118 @@
 {
-   "compilerOptions": {
-      "target": "ES2017",
-      "lib": ["dom", "dom.iterable", "esnext"],
-      "allowJs": true,
-      "skipLibCheck": true,
-      "strict": true,
-      "noEmit": true,
-      "module": "esnext",
-      "moduleResolution": "bundler",
-      "resolveJsonModule": true,
-      "isolatedModules": true,
-      "jsx": "react-jsx",
-      "incremental": true,
-      "plugins": [
-         {
-            "name": "next"
-         }
-      ],
-      "paths": {
-         "@/*": ["./*"],
-         "@/lib/*": ["./src/lib/*"],
-         "@/utils/*": ["./src/utils/*"],
-         "@/FieldModificationUtils/*": ["./src/utils/FieldModifications/*"],
-         "@/Base/*": ["./src/components/Base/*"],
-         "@/components*": ["./src/components/*"],
-         "@/helpers/*": ["./src/helpers/*"],
-         "@/VehicleDetails/*": ["./src/components/VehicleDetails/*"],
-         "@/Providers*": ["./src/Providers/*"],
-         "@/Images*": ["./src/assets/images/*"],
-         "@/Techtree*": ["./src/components/Techtree/*"],
-         // MODELS
-         "@Models/*": ["./src/models/*"],
-         // TYPES
-         "@Types/*": ["./types/*"],
-         "@VehicleTypes/*": ["./types/VehicleDetails/*"],
-         // Contexts
-         "@/VehicleContext/*": ["./src/components/VehicleDetails/Context/*"],
-         "@/FieldModificationContext/*": [
-            "./src/components/VehicleDetails/Context/FieldModificationContext/*"
-         ],
-         "@/DevicesContext/*": ["./src/components/VehicleDetails/Context/DevicesContext/*"],
-         "@/CrewContext/*": ["./src/components/VehicleDetails/Context/CrewContext/*"],
-         "@/OrderContext/*": ["./src/components/VehiclesTable/Context/*"],
-         // MECHANICS
-         "@/Mechanics/*": ["./src/components/VehicleDetails/Modules/DetailsTable/Mechanics/*"],
-         "@/DetailsTable/*": ["./src/components/VehicleDetails/Modules/DetailsTable/*"],
-         // CLASSES
-         "@/Classes/*": ["./src/Classes/*"],
-         // Batle Boosters BASE
-         "@/BattleBoosters/*": [
-            "./src/components/VehicleDetails/Modules/ModuleSelect/Components/BattleBoosters/Base/*"
-         ],
-         // Skeletons
-         "@/Skeletons/*": ["./src/ui/skeletons/*"]
-         // Devices
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
       }
-   },
-   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-   "exclude": ["node_modules"]
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ],
+      "@/lib/*": [
+        "./src/lib/*"
+      ],
+      "@/utils/*": [
+        "./src/utils/*"
+      ],
+      "@/FieldModificationUtils/*": [
+        "./src/utils/FieldModifications/*"
+      ],
+      "@/Base/*": [
+        "./src/components/Base/*"
+      ],
+      "@/components*": [
+        "./src/components/*"
+      ],
+      "@/helpers/*": [
+        "./src/helpers/*"
+      ],
+      "@/VehicleDetails/*": [
+        "./src/components/VehicleDetails/*"
+      ],
+      "@/Providers*": [
+        "./src/Providers/*"
+      ],
+      "@/Images*": [
+        "./src/assets/images/*"
+      ],
+      "@/Techtree*": [
+        "./src/components/Techtree/*"
+      ],
+      // MODELS
+      "@Models/*": [
+        "./src/models/*"
+      ],
+      // TYPES
+      "@Types/*": [
+        "./types/*"
+      ],
+      "@VehicleTypes/*": [
+        "./types/VehicleDetails/*"
+      ],
+      // Contexts
+      "@/VehicleContext/*": [
+        "./src/components/VehicleDetails/Context/*"
+      ],
+      "@/FieldModificationContext/*": [
+        "./src/components/VehicleDetails/Context/FieldModificationContext/*"
+      ],
+      "@/DevicesContext/*": [
+        "./src/components/VehicleDetails/Context/DevicesContext/*"
+      ],
+      "@/CrewContext/*": [
+        "./src/components/VehicleDetails/Context/CrewContext/*"
+      ],
+      "@/OrderContext/*": [
+        "./src/components/VehiclesTable/Context/*"
+      ],
+      // MECHANICS
+      "@/Mechanics/*": [
+        "./src/components/VehicleDetails/Modules/DetailsTable/Mechanics/*"
+      ],
+      "@/DetailsTable/*": [
+        "./src/components/VehicleDetails/Modules/DetailsTable/*"
+      ],
+      // CLASSES
+      "@/Classes/*": [
+        "./src/Classes/*"
+      ],
+      // Batle Boosters BASE
+      "@/BattleBoosters/*": [
+        "./src/components/VehicleDetails/Modules/ModuleSelect/Components/BattleBoosters/Base/*"
+      ],
+      // Skeletons
+      "@/Skeletons/*": [
+        "./src/ui/skeletons/*"
+      ]
+      // Devices
+    },
+    "esModuleInterop": true
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

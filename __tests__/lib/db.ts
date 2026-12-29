@@ -1,3 +1,4 @@
+import os from 'os'
 import mongoose from 'mongoose'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 
@@ -6,7 +7,8 @@ let mongoServer: MongoMemoryServer
 export async function startMongoMemoryServer() {
    if (mongoose.connection.readyState === 0) {
       mongoServer = await MongoMemoryServer.create()
-      await mongoose.connect(mongoServer.getUri())
+      // The driver loads 'os' with a dynamic import(), which Jest's sandbox rejects, so pass it in directly
+      await mongoose.connect(mongoServer.getUri(), { runtimeAdapters: { os } })
       // console.log('Connected to in-memory database')
    }
    return mongoServer

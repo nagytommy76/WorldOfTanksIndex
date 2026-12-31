@@ -49,8 +49,9 @@ export default function CrewReducer(
          for (const member of Object.values(newToggleCrewMembers)) {
             if (!member) continue
             if (checked) {
-               member.applyCommanderBonus(commanderEfficiency)
+               // The flag must be set first: applyCommanderBonus returns early while it is false
                member.setIsCommanderBonusApplied(true)
+               member.applyCommanderBonus(commanderEfficiency)
             } else {
                member.removeCommanderBonus()
                member.setIsCommanderBonusApplied()

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { getVehicleDetails } from '@/lib/queries/vehicles'
+import { getT11ModificationTree } from '@/lib/queries/t11Modifications'
 import getHeaderData from '@/lib/getHeaderData'
 import { pageMetadata, vehicleDisplayName, vehicleImage, vehiclePath, vehicleSummary } from '@/lib/seo'
 
@@ -13,6 +14,7 @@ import VehicleContextProvider from '@/VehicleContext/VehicleContext'
 import DeviceContextProvider from '@/VehicleContext/DevicesContext/DeviceContext'
 import CrewContextProvider from '@/VehicleContext/CrewContext/CrewContext'
 import FieldModificationContextProvider from '@/VehicleContext/FieldModificationContext/FieldModificationContext'
+import T11ModificationContextProvider from '@/VehicleContext/T11ModificationContext/T11ModificationContext'
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -45,6 +47,8 @@ export default async function page({ params }: { params: Params }) {
    const tankStats = await getVehicleDetails(tank_id, tank_name)
    if (!tankStats) notFound()
 
+   const upgradeTree = tankStats.tier === 11 ? await getT11ModificationTree(tankStats.xmlId) : null
+
    return (
       <>
          <VehicleJsonLd tank_id={tank_id} tank_name={tank_name} tab='modules' />
@@ -52,15 +56,17 @@ export default async function page({ params }: { params: Params }) {
             <DeviceContextProvider>
                <CrewContextProvider crewMembers={tankStats.crew}>
                   <FieldModificationContextProvider>
-                     <section
-                        className={`
+                     <T11ModificationContextProvider tree={upgradeTree}>
+                        <section
+                           className={`
                   flex w-full min-h-screen flex-col gap-0 p-2 xl:flex-row xl:gap-5
                   xl:justify-between bg-neutral-900 rounded-lg xl:p-3
                   `}
-                     >
-                        <ModuleSelect />
-                        <DetailsTable />
-                     </section>
+                        >
+                           <ModuleSelect />
+                           <DetailsTable />
+                        </section>
+                     </T11ModificationContextProvider>
                   </FieldModificationContextProvider>
                </CrewContextProvider>
             </DeviceContextProvider>

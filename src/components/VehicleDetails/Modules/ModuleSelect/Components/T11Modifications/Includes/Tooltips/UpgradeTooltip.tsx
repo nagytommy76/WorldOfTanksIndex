@@ -2,10 +2,10 @@ import Image from 'next/image'
 import Typography from '@mui/material/Typography'
 
 import type { T11Step } from '@/types/Modifications/T11Modification.types'
-import { fillDescription } from '../../Helpers/fillDescription'
 import { formatUpgradeKpi } from '../../Helpers/formatUpgradeKpi'
 
 import UpgradeImage from './UpgradeImage'
+import Description from './Description'
 
 /**
  * @description What an upgrade gives. The mechanics have a picture, and their numbers are part of the description:
@@ -27,9 +27,13 @@ export default function UpgradeTooltip({
    const { type, xp, action } = step
    const isMechanic = action.category === 'mechanics'
    const kpis = action.type === 'modification' ? action.kpi : []
+   const isMajor = type === 'major'
+   const isFinal = type === 'final'
 
    return (
-      <section className='w-[300px] bg-[#121212] p-2.5'>
+      <section
+         className={`w-[300px] bg-[#121212] p-2.5 ${isMajor || isFinal ? 'bg-[url(/Upgrades/tooltipBG.png)] bg-no-repeat' : ''}`}
+      >
          <div className='flex flex-row mb-4'>
             <Image
                className='mr-5 object-contain'
@@ -75,20 +79,22 @@ export default function UpgradeTooltip({
                })}
             </>
          )}
-         {action.description && (
-            <Typography variant='body2' className='mt-1 text-white/70'>
-               {fillDescription(action.description, kpis)}
-            </Typography>
-         )}
+         {action.description && <Description description={action.description} kpis={kpis} />}
          {type === 'final' && (
             <Typography variant='caption' className='mt-2 block text-white/50'>
                Needs all the other upgrades.
             </Typography>
          )}
-         <Typography variant='caption' className='mt-2 flex items-center text-amber-400'>
-            Unlock cost: {xp.toLocaleString('en-US')}
-            <Image src='/icons/currency/xp.png' alt='XP' width={25} height={25} />
-         </Typography>
+         <hr className='h-0.25 my-2 border-neutral-200/20 border-0 border-t border-dotted' />
+         <div className='mt-2 flex items-center gap-1'>
+            <Typography variant='caption' className=''>
+               Cost:
+            </Typography>
+            <Typography variant='subtitle1' className='font-semibold '>
+               {xp.toLocaleString('en-US')}
+            </Typography>
+            <Image src='/icons/currency/xp.png' alt='XP' width={30} height={30} />
+         </div>
       </section>
    )
 }

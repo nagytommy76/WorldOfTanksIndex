@@ -124,7 +124,7 @@ export const UPGRADE_KPIS: Record<string, { unit?: string; text?: string; img?: 
    vehicleForwardMaxSpeed: { unit: 'km/h', img: '/icons/mobility/speedLimits.png' },
    vehicleBackwardMaxSpeed: { unit: 'km/h', img: '/icons/mobility/speedLimits.png' },
    vehicleAllGroundRotationSpeed: { unit: 'deg/s', img: '/icons/mobility/chassisRotationSpeed.png' },
-   vehPenaltyForDamagedEngine: { img: '/icons/mobility/enginePower.png' },
+   vehPenaltyForDamagedEngine: { img: '/icons/survivability/vehPenaltyForDamagedEngine.png' },
 
    // --- Survivability ---
    vehicleStrength: { unit: 'HP', img: '/icons/survivability/maxHealth.png' },
@@ -142,8 +142,9 @@ export const UPGRADE_KPIS: Record<string, { unit?: string; text?: string; img?: 
    vehicleChassisStrength: { img: '/icons/survivability/vehicleChassisStrength.png' },
    vehicleChassisRepairSpeed: { img: '/icons/survivability/vehicleChassisRepairSpeed.png' },
    vehicleHEShellDamageResistance: { img: '/icons/firepower/vehicleHEShellDamageResistance.png' },
-   vehicleRamDamageResistance: { img: '/icons/firepower/vehicleRamOrExplosionDamageResistance.png' },
+   vehicleRamDamageResistance: { img: '/icons/survivability/vehicleRamDamageResistance.png' },
    crewStunDuration: { img: '/icons/firepower/stunMinDuration.png' },
+   crewHitChance: { img: '/icons/survivability/crewHitChance.png' },
 
    // --- Spotting ---
    vehicleCircularVisionRadius: { unit: 'm', img: '/icons/spot/circularVisionRadius.png' },
@@ -163,7 +164,7 @@ export const UPGRADE_KPIS: Record<string, { unit?: string; text?: string; img?: 
  * formatUpgradeKpi({ operation: 'add', name: 'vehicleEnginePower', value: 50 })
  * // { amount: '+50 hp', text: ' to engine power', img: '/icons/mobility/enginePower.png' }
  * formatUpgradeKpi({ operation: 'mul', name: 'crewHitChance', value: 1.2 })
- * // { amount: '+20%', text: ' to crew protection from injuries', img: undefined }
+ * // { amount: '+20%', text: ' to crew protection from injuries', img: '/icons/survivability/crewHitChance.png' }
  */
 export function formatUpgradeKpi({ operation, name, value }: IModifierOp): {
    amount: string

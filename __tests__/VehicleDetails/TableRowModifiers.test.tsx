@@ -10,7 +10,7 @@ function renderRow(props: Partial<React.ComponentProps<typeof TableRowComponent>
          </tbody>
       </table>,
    )
-   return screen.getByText('Test row').closest('tr') as HTMLTableRowElement
+   return screen.getByText(props.titleText ?? 'Test row').closest('tr') as HTMLTableRowElement
 }
 
 describe('isImproved', () => {
@@ -77,6 +77,24 @@ describe('getRowTint', () => {
 })
 
 describe('TableRowComponent modifiers', () => {
+   it('should only put a "/" between two visible differences', () => {
+      const differencesOf = (...differences: number[]) => {
+         const row = renderRow({
+            titleText: differences.join(),
+            valueText: [110, 220],
+            modifiers: differences.map((difference) => ({ difference })),
+         })
+         const texts = [...row.querySelectorAll('.text-green-600, .text-red-600')]
+         return texts.map(({ textContent }) => textContent)
+      }
+
+      expect(differencesOf(10, 20)).toEqual(['10 /', '20'])
+      expect(differencesOf(10, 0)).toEqual(['10'])
+      expect(differencesOf(0, 20)).toEqual(['20'])
+      expect(differencesOf(10, 0, 30)).toEqual(['10 /', '30'])
+      expect(differencesOf(0, 0)).toEqual([])
+   })
+
    // it('should be green when the difference is greater than 0', () => {
    //    const row = renderRow({ modifiers: [{ difference: 10 }] })
 

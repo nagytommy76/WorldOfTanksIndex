@@ -19,6 +19,8 @@ describe('Calculate DPM values', () => {
       const clipDamage = 1470
       const AutoreloadDPM = returnAutoReloadDPM(autoreload, clipDamage)
       expect(AutoreloadDPM).toBeCloseTo(1674, 0)
+      // The array belongs to the vehicle, the other rows read it too
+      expect(autoreload.reloadTime).toEqual([15.7, 17, 20])
    })
    it('should calculate Clip DPM correctly | T57 Heavy |', () => {
       const reloadTime = 25
